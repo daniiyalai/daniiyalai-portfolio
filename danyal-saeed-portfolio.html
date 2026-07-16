@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danyal Saeed — Future Tech Innovator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet"></script>
+<style>
+  :root{
+    --black:#050508;
+    --navy:#0b1120;
+    --neon-blue:#00d4ff;
+    --purple:#7b2ff7;
+    --cyan:#00fff0;
+    --white:#f5f7fa;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--black);
+    color:var(--white);
+    font-family:'Space Grotesk',sans-serif;
+    overflow-x:hidden;
+    margin:0;
+  }
+  .font-display{font-family:'Orbitron',sans-serif;}
+  .font-mono{font-family:'JetBrains Mono',monospace;}
+
+  #particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+  #cursor-glow{
+    position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:1;
+    background:radial-gradient(circle, rgba(0,212,255,0.10) 0%, rgba(123,47,247,0.06) 40%, transparent 70%);
+    transform:translate(-50%,-50%);
+    transition:opacity .3s;
+  }
+
+  .grid-bg{
+    background-image:
+      linear-gradient(rgba(0,212,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.06) 1px, transparent 1px);
+    background-size:44px 44px;
+  }
+
+  .glass{
+    background:rgba(11,17,32,0.45);
+    border:1px solid rgba(0,212,255,0.18);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  .glass:hover{border-color:rgba(0,212,255,0.45);}
+
+  .neon-text{
+    text-shadow:0 0 8px rgba(0,212,255,0.8), 0 0 22px rgba(0,212,255,0.4);
+  }
+  .neon-text-purple{
+    text-shadow:0 0 8px rgba(123,47,247,0.8), 0 0 22px rgba(123,47,247,0.4);
+  }
+  .gradient-text{
+    background:linear-gradient(90deg, var(--neon-blue), var(--purple), var(--cyan));
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:gradientShift 6s ease infinite;
+  }
+  @keyframes gradientShift{
+    0%{background-position:0% center;}
+    50%{background-position:100% center;}
+    100%{background-position:0% center;}
+  }
+
+  .neon-btn{
+    position:relative;
+    font-family:'Orbitron',sans-serif;
+    letter-spacing:.05em;
+    border:1px solid var(--neon-blue);
+    color:var(--neon-blue);
+    padding:14px 32px;
+    background:transparent;
+    transition:all .35s ease;
+    box-shadow:0 0 12px rgba(0,212,255,0.25), inset 0 0 12px rgba(0,212,255,0.05);
+  }
+  .neon-btn:hover{
+    color:var(--black);
+    background:var(--neon-blue);
+    box-shadow:0 0 28px rgba(0,212,255,0.85), 0 0 60px rgba(0,212,255,0.4);
+  }
+  .neon-btn-purple{
+    border:1px solid var(--purple);
+    color:var(--purple);
+    box-shadow:0 0 12px rgba(123,47,247,0.25), inset 0 0 12px rgba(123,47,247,0.05);
+  }
+  .neon-btn-purple:hover{
+    color:var(--white);
+    background:var(--purple);
+    box-shadow:0 0 28px rgba(123,47,247,0.85), 0 0 60px rgba(123,47,247,0.4);
+  }
+
+  .card-3d{transition:transform .4s ease, box-shadow .4s ease;transform-style:preserve-3d;}
+  .card-3d:hover{transform:translateY(-8px) rotateX(4deg) rotateY(-4deg);box-shadow:0 20px 50px rgba(0,212,255,0.15);}
+
+  .typing::after{
+    content:'|';
+    animation:blink 1s step-end infinite;
+    color:var(--neon-blue);
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  .section-label{
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.3em;
+    color:var(--neon-blue);
+    font-size:.75rem;
+  }
+
+  .skill-bar-track{background:rgba(255,255,255,0.06);height:6px;border-radius:3px;overflow:hidden;}
+  .skill-bar-fill{height:100%;background:linear-gradient(90deg,var(--neon-blue),var(--purple));border-radius:3px;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);}
+
+  .timeline-line{background:linear-gradient(180deg, var(--neon-blue), var(--purple), transparent);width:2px;}
+
+  #loader{
+    position:fixed;inset:0;background:var(--black);z-index:100;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;
+    transition:opacity .6s ease, visibility .6s ease;
+  }
+  .loader-ring{
+    width:64px;height:64px;border-radius:50%;
+    border:2px solid rgba(0,212,255,0.15);
+    border-top-color:var(--neon-blue);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease, transform .8s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:var(--black);}
+  ::-webkit-scrollbar-thumb{background:var(--purple);border-radius:4px;}
+
+  #scroll-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--neon-blue),var(--purple));z-index:60;width:0%;}
+
+  .chip{
+    font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.05em;
+    border:1px solid rgba(0,212,255,0.3);color:var(--neon-blue);
+    padding:4px 12px;border-radius:999px;background:rgba(0,212,255,0.05);
+  }
+
+  nav a{position:relative;}
+  nav a::after{
+    content:'';position:absolute;left:0;bottom:-4px;width:0;height:1px;background:var(--neon-blue);
+    transition:width .3s ease;
+  }
+  nav a:hover::after{width:100%;}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-ring"></div>
+  <p class="font-mono text-xs tracking-[0.3em] text-cyan-300">INITIALIZING INTERFACE...</p>
+</div>
+
+<div id="scroll-progress"></div>
+<canvas id="particle-canvas"></canvas>
+<div id="cursor-glow"></div>
+
+<nav class="fixed top-0 left-0 w-full z-50 glass">
+  <div class="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
+    <span class="font-display text-sm gradient-text tracking-widest">DS.2050</span>
+    <div class="hidden md:flex gap-8 font-mono text-xs tracking-widest text-slate-300">
+      <a href="#about">ABOUT</a>
+      <a href="#skills">SKILLS</a>
+      <a href="#services">SERVICES</a>
+      <a href="#projects">PROJECTS</a>
+      <a href="#timeline">TIMELINE</a>
+      <a href="#contact">CONTACT</a>
+    </div>
+    <button class="chip" id="music-toggle"><i>&#9834;</i> AUDIO OFF</button>
+  </div>
+</nav>
+
+<section class="relative min-h-screen flex items-center justify-center grid-bg px-6 pt-20">
+  <div class="relative z-10 text-center max-w-3xl reveal in">
+    <p class="section-label mb-4">// SYSTEM ONLINE</p>
+    <h1 class="font-display text-4xl md:text-6xl font-black gradient-text mb-4 leading-tight">DANYAL SAEED</h1>
+    <p id="typing-target" class="font-mono text-sm md:text-base text-cyan-300 typing mb-6 min-h-[1.5em]"></p>
+    <p class="text-slate-400 max-w-xl mx-auto mb-10">Building the future with technology, creativity and innovation — where computer science meets digital marketing strategy.</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <button class="neon-btn font-mono text-xs" onclick="document.getElementById('projects').scrollIntoView()">EXPLORE MY UNIVERSE</button>
+      <button class="neon-btn neon-btn-purple font-mono text-xs">DOWNLOAD RESUME</button>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="relative z-10 max-w-5xl mx-auto px-6 py-28">
+  <p class="section-label mb-3 reveal">// 01 — IDENTITY</p>
+  <h2 class="font-display text-3xl md:text-4xl mb-10 reveal">About the Operator</h2>
+  <div class="grid md:grid-cols-3 gap-8">
+    <div class="md:col-span-2 glass card-3d rounded-xl p-8 reveal">
+      <p class="text-slate-300 leading-relaxed mb-4">I'm a Computer Science student who moves fluidly between code and campaigns — equally comfortable debugging a script or steering a marketing funnel. I treat every project as a system to be designed: inputs, logic, and a measurable outcome.</p>
+      <p class="text-slate-300 leading-relaxed">My goal is to sit at the intersection of AI and communication — building tools and strategies that make technology feel human, and brands feel intelligent.</p>
+    </div>
+    <div class="glass card-3d rounded-xl p-8 flex flex-col justify-center gap-4 reveal">
+      <div><p class="font-mono text-xs text-slate-500">ROLE</p><p class="text-cyan-300">CS Student</p></div>
+      <div><p class="font-mono text-xs text-slate-500">FOCUS</p><p class="text-cyan-300">AI + Marketing</p></div>
+      <div><p class="font-mono text-xs text-slate-500">STATUS</p><p class="text-cyan-300">Open to Work</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="relative z-10 max-w-5xl mx-auto px-6 py-28">
+  <p class="section-label mb-3 reveal">// 02 — CAPABILITIES</p>
+  <h2 class="font-display text-3xl md:text-4xl mb-10 reveal">Skill Radar</h2>
+  <div class="grid md:grid-cols-2 gap-10 items-center">
+    <div class="glass rounded-xl p-6 reveal flex justify-center">
+      <canvas id="radar-canvas" width="420" height="420" class="max-w-full"></canvas>
+    </div>
+    <div class="space-y-5 reveal" id="skill-bars"></div>
+  </div>
+</section>
+
+<section id="services" class="relative z-10 max-w-6xl mx-auto px-6 py-28">
+  <p class="section-label mb-3 reveal">// 03 — SERVICES</p>
+  <h2 class="font-display text-3xl md:text-4xl mb-10 reveal">What I Deploy</h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="services-grid"></div>
+</section>
+
+<section id="projects" class="relative z-10 max-w-6xl mx-auto px-6 py-28">
+  <p class="section-label mb-3 reveal">// 04 — ARCHIVE</p>
+  <h2 class="font-display text-3xl md:text-4xl mb-10 reveal">Project Archive</h2>
+  <div class="grid sm:grid-cols-2 gap-6" id="projects-grid"></div>
+</section>
+
+<section id="timeline" class="relative z-10 max-w-4xl mx-auto px-6 py-28">
+  <p class="section-label mb-3 reveal">// 05 — LOG</p>
+  <h2 class="font-display text-3xl md:text-4xl mb-14 reveal">Timeline</h2>
+  <div class="relative pl-10" id="timeline-list">
+    <div class="absolute left-0 top-0 bottom-0 timeline-line"></div>
+  </div>
+</section>
+
+<section id="contact" class="relative z-10 max-w-4xl mx-auto px-6 py-28 text-center">
+  <p class="section-label mb-3 reveal">// 06 — UPLINK</p>
+  <h2 class="font-display text-3xl md:text-4xl mb-6 reveal">Open a Channel</h2>
+  <p class="text-slate-400 mb-10 reveal">Let's build something that didn't exist yesterday.</p>
+  <div class="flex flex-wrap justify-center gap-4 reveal">
+    <a href="#" class="chip py-2 px-5">EMAIL</a>
+    <a href="#" class="chip py-2 px-5">LINKEDIN</a>
+    <a href="#" class="chip py-2 px-5">INSTAGRAM</a>
+    <a href="#" class="chip py-2 px-5">GITHUB</a>
+    <a href="#" class="chip py-2 px-5">WHATSAPP</a>
+  </div>
+</section>
+
+<footer class="relative z-10 text-center py-10 font-mono text-xs text-slate-600 border-t border-white/5">
+  © 2050 DANYAL SAEED — ALL SYSTEMS OPERATIONAL
+</footer>
+
+<script>
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    const l=document.getElementById('loader');
+    l.style.opacity='0'; l.style.visibility='hidden';
+  }, 900);
+});
+
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resize(); window.addEventListener('resize', resize);
+const particles = Array.from({length:90}, ()=>({
+  x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+  vx:(Math.random()-0.5)*0.3, vy:(Math.random()-0.5)*0.3, r:Math.random()*1.6+0.4
+}));
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>canvas.width)p.vx*=-1;
+    if(p.y<0||p.y>canvas.height)p.vy*=-1;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,212,255,0.5)';
+    ctx.fill();
+  });
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<110){
+        ctx.beginPath();
+        ctx.strokeStyle='rgba(123,47,247,'+(0.12*(1-dist/110))+')';
+        ctx.lineWidth=0.5;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+const glow = document.getElementById('cursor-glow');
+document.addEventListener('mousemove', e=>{
+  glow.style.left = e.clientX+'px';
+  glow.style.top = e.clientY+'px';
+});
+
+const roles = ['Computer Science Student','Digital Marketing Expert','AI Enthusiast','Future Tech Innovator'];
+let ri=0, ci=0, deleting=false;
+const typingEl=document.getElementById('typing-target');
+function typeLoop(){
+  const word=roles[ri];
+  if(!deleting){
+    ci++;
+    typingEl.textContent = word.slice(0,ci);
+    if(ci===word.length){deleting=true; setTimeout(typeLoop,1400); return;}
+  } else {
+    ci--;
+    typingEl.textContent = word.slice(0,ci);
+    if(ci===0){deleting=false; ri=(ri+1)%roles.length;}
+  }
+  setTimeout(typeLoop, deleting?40:80);
+}
+typeLoop();
+
+window.addEventListener('scroll', ()=>{
+  const h=document.documentElement;
+  const pct=(h.scrollTop)/(h.scrollHeight-h.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=pct+'%';
+});
+
+const skills = [
+  {name:'Digital Marketing',v:88},{name:'Social Media Mgmt',v:90},
+  {name:'Cold Calling',v:80},{name:'Computer Skills',v:92},
+  {name:'Graphic Design',v:78},{name:'AI Tools',v:85},
+];
+const barsWrap = document.getElementById('skill-bars');
+skills.forEach(s=>{
+  const row=document.createElement('div');
+  row.innerHTML = `<div class="flex justify-between font-mono text-xs mb-2"><span class="text-slate-300">${s.name}</span><span class="text-cyan-300">${s.v}%</span></div>
+  <div class="skill-bar-track"><div class="skill-bar-fill" data-v="${s.v}"></div></div>`;
+  barsWrap.appendChild(row);
+});
+
+function drawRadar(){
+  const c=document.getElementById('radar-canvas'), rctx=c.getContext('2d');
+  const cx=c.width/2, cy=c.height/2, radius=150;
+  const labels=['Marketing','Social Media','Cold Calling','Computer','AI Tools','Design','Leadership','Research'];
+  const values=[0.85,0.9,0.8,0.92,0.85,0.78,0.82,0.75];
+  const n=labels.length;
+  rctx.clearRect(0,0,c.width,c.height);
+  for(let ring=1;ring<=4;ring++){
+    rctx.beginPath();
+    for(let i=0;i<=n;i++){
+      const a=(Math.PI*2*i/n)-Math.PI/2;
+      const r=radius*ring/4;
+      const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      i===0?rctx.moveTo(x,y):rctx.lineTo(x,y);
+    }
+    rctx.strokeStyle='rgba(0,212,255,0.12)';
+    rctx.lineWidth=1;
+    rctx.stroke();
+  }
+  for(let i=0;i<n;i++){
+    const a=(Math.PI*2*i/n)-Math.PI/2;
+    rctx.beginPath();
+    rctx.moveTo(cx,cy);
+    rctx.lineTo(cx+Math.cos(a)*radius, cy+Math.sin(a)*radius);
+    rctx.strokeStyle='rgba(255,255,255,0.06)';
+    rctx.stroke();
+    const lx=cx+Math.cos(a)*(radius+26), ly=cy+Math.sin(a)*(radius+26);
+    rctx.fillStyle='rgba(200,220,255,0.7)';
+    rctx.font='10px JetBrains Mono';
+    rctx.textAlign='center';
+    rctx.fillText(labels[i], lx, ly);
+  }
+  rctx.beginPath();
+  for(let i=0;i<=n;i++){
+    const idx=i%n;
+    const a=(Math.PI*2*idx/n)-Math.PI/2;
+    const r=radius*values[idx];
+    const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+    i===0?rctx.moveTo(x,y):rctx.lineTo(x,y);
+  }
+  rctx.closePath();
+  rctx.fillStyle='rgba(0,212,255,0.18)';
+  rctx.fill();
+  rctx.strokeStyle='#00d4ff';
+  rctx.lineWidth=1.5;
+  rctx.stroke();
+  for(let i=0;i<n;i++){
+    const a=(Math.PI*2*i/n)-Math.PI/2;
+    const r=radius*values[i];
+    const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+    rctx.beginPath();
+    rctx.arc(x,y,3,0,Math.PI*2);
+    rctx.fillStyle='#7b2ff7';
+    rctx.fill();
+  }
+}
+drawRadar();
+
+const services = [
+  {t:'Social Media Management', d:'Content strategy, scheduling and community growth.'},
+  {t:'Digital Marketing', d:'Campaign planning across paid and organic channels.'},
+  {t:'Cold Calling', d:'Outreach scripts and conversion-focused calling.'},
+  {t:'Portfolio Development', d:'Custom futuristic sites, built and deployed.'},
+  {t:'AI Consultation', d:'Practical AI tool adoption for small teams.'},
+  {t:'Computer Training', d:'Hands-on sessions in office and productivity tools.'},
+];
+document.getElementById('services-grid').innerHTML = services.map(s=>`
+  <div class="glass card-3d rounded-xl p-6 reveal">
+    <p class="font-display text-sm text-cyan-300 mb-2">${s.t}</p>
+    <p class="text-slate-400 text-sm">${s.d}</p>
+  </div>`).join('');
+
+const projects = [
+  {t:'Marketing Campaigns', d:'Multi-channel campaigns for local businesses.'},
+  {t:'Academy Projects', d:'Coursework builds spanning CS fundamentals.'},
+  {t:'Website Designs', d:'Client sites focused on speed and clarity.'},
+  {t:'AI Projects', d:'Small tools that put AI to practical use.'},
+];
+document.getElementById('projects-grid').innerHTML = projects.map(p=>`
+  <div class="glass card-3d rounded-xl p-8 reveal">
+    <p class="font-display text-base gradient-text mb-2">${p.t}</p>
+    <p class="text-slate-400 text-sm">${p.d}</p>
+  </div>`).join('');
+
+const timelineItems = [
+  {tag:'EDUCATION', t:'BS Computer Science', d:'In progress'},
+  {tag:'CERTIFICATION', t:'Digital Marketing Fundamentals', d:'Completed'},
+  {tag:'EXPERIENCE', t:'Freelance Marketing & AI Consulting', d:'Ongoing'},
+];
+document.getElementById('timeline-list').innerHTML += timelineItems.map(i=>`
+  <div class="relative mb-10 reveal">
+    <div class="absolute -left-[42px] top-1 w-3 h-3 rounded-full bg-cyan-400" style="box-shadow:0 0 10px #00d4ff;"></div>
+    <p class="font-mono text-xs text-purple-400 mb-1">${i.tag}</p>
+    <p class="font-display text-lg mb-1">${i.t}</p>
+    <p class="text-slate-500 text-sm">${i.d}</p>
+  </div>`).join('');
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('in');
+      if(e.target.querySelectorAll){
+        e.target.querySelectorAll('.skill-bar-fill').forEach(f=>{f.style.width=f.dataset.v+'%';});
+      }
+    }
+  });
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+let audioOn=false;
+document.getElementById('music-toggle').addEventListener('click', function(){
+  audioOn=!audioOn;
+  this.textContent = audioOn ? '♪ AUDIO ON' : '♪ AUDIO OFF';
+});
+</script>
+</body>
+</html>
